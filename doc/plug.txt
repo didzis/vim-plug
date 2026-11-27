@@ -16,6 +16,7 @@ PLUG - TABLE OF CONTENTS                                         *plug* *plug-to
     Keybindings                     |plug-keybindings|
     Post-update hooks               |plug-post-update-hooks|
       PlugInstall! and PlugUpdate!  |pluginstall-and-plugupdate|
+    Update finished callback        |plug-update-end-callback|
     On-demand loading of plugins    |plug-on-demand-loading-of-plugins|
     Collaborators                   |plug-collaborators|
     License                         |plug-license|
@@ -350,6 +351,22 @@ The installer takes the following steps when installing/updating a plugin:
 
 The commands with the `!` suffix ensure that all steps are run
 unconditionally.
+
+
+UPDATE FINISHED CALLBACK                             *plug-update-end-callback*
+=============================================================================
+
+To run code after all plugins have been installed or updated, register a
+`User` autocmd for the `PlugUpdateEnd` event:
+>
+    autocmd User PlugUpdateEnd call YourCallback()
+<
+The event is fired once `:PlugInstall` or `:PlugUpdate` has finished
+processing all plugins - after checkouts, post-update hooks, and help tag
+generation - and the original window is restored.
+
+It is not fired when the process is interrupted (e.g. the plug window is
+closed mid-update) or when there was nothing to install or update.
 
 
 ON-DEMAND LOADING OF PLUGINS                 *plug-on-demand-loading-of-plugins*

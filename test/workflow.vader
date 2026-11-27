@@ -1160,6 +1160,45 @@ Execute (Invalid vim command in post-update hook):
   q
 
 **********************************************************************
+~ PlugUpdateEnd autocmd
+**********************************************************************
+
+Execute (Cleanup):
+  silent! autocmd! User PlugUpdateEnd
+  silent! unlet! g:plug_update_end_events
+
+Execute (Fired after PlugInstall):
+  let g:plug_update_end_events = 0
+  autocmd User PlugUpdateEnd let g:plug_update_end_events += 1
+  call plug#begin()
+  Plug 'file://'.expand('$PLUG_FIXTURES').'/xxx'
+  call plug#end()
+
+  PlugInstall
+  q
+  AssertEqual 1, g:plug_update_end_events
+
+Execute (Fired after PlugUpdate):
+  call system('cd "$PLUG_FIXTURES/xxx" && git commit --allow-empty -m update-xxx')
+  PlugUpdate
+  q
+  AssertEqual 2, g:plug_update_end_events
+
+Execute (Not fired when there is nothing to install or update):
+  call plug#begin()
+  Plug 'file://'.expand('$PLUG_FIXTURES').'/xxx', { 'frozen': 1 }
+  call plug#end()
+
+  redir => out
+  silent PlugUpdate
+  redir END
+  Assert out =~ 'No plugin to update'
+  AssertEqual 2, g:plug_update_end_events
+
+  autocmd! User PlugUpdateEnd
+  unlet g:plug_update_end_events
+
+**********************************************************************
 ~ Overriding `dir`
 **********************************************************************
 

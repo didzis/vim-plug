@@ -1346,6 +1346,11 @@ function! s:update_finish()
     call s:finish(s:update.pull)
     call setline(1, 'Updated. Elapsed time: ' . split(reltimestr(reltime(s:update.start)))[0] . ' sec.')
     call s:switch_out('normal! gg')
+    try
+      call s:doautocmd('User', 'PlugUpdateEnd')
+    catch
+      call s:warn('echom', v:exception)
+    endtry
   endif
 endfunction
 

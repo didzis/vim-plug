@@ -375,6 +375,19 @@ The installer takes the following steps when installing/updating a plugin:
 
 The commands with the `!` suffix ensure that all steps are run unconditionally.
 
+### Callback after all plugins are installed or updated
+
+To run code once `:PlugInstall` or `:PlugUpdate` has finished processing all
+plugins, register a `User` autocmd for the `PlugUpdateEnd` event:
+
+```vim
+autocmd User PlugUpdateEnd call YourCallback()
+```
+
+The event is fired after checkouts, post-update hooks, and help tag
+generation are done. It is not fired if the process is interrupted or when
+there was nothing to install or update.
+
 ## On-demand loading of plugins
 
 ```vim
