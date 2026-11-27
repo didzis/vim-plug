@@ -1184,7 +1184,7 @@ Execute (Fired after PlugUpdate):
   q
   AssertEqual 2, g:plug_update_end_events
 
-Execute (Not fired when there is nothing to install or update):
+Execute (Fired even when there is nothing to install or update):
   call plug#begin()
   Plug 'file://'.expand('$PLUG_FIXTURES').'/xxx', { 'frozen': 1 }
   call plug#end()
@@ -1193,7 +1193,7 @@ Execute (Not fired when there is nothing to install or update):
   silent PlugUpdate
   redir END
   Assert out =~ 'No plugin to update'
-  AssertEqual 2, g:plug_update_end_events
+  AssertEqual 3, g:plug_update_end_events
 
   autocmd! User PlugUpdateEnd
   unlet g:plug_update_end_events

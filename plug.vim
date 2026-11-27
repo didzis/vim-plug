@@ -569,6 +569,14 @@ function! s:doautocmd(...)
   endif
 endfunction
 
+function! s:update_end_event()
+  try
+    call s:doautocmd('User', 'PlugUpdateEnd')
+  catch
+    call s:warn('echom', v:exception)
+  endtry
+endfunction
+
 function! s:dobufread(names)
   " Nothing to detect in an unnamed empty buffer, e.g. the one on startup
   if empty(bufname('%')) && line('$') == 1 && empty(getline(1))
@@ -1170,7 +1178,9 @@ function! s:update_impl(pull, force, args) abort
                          \ filter(managed, 'index(args, v:key) >= 0')
 
   if empty(todo)
-    return s:warn('echo', 'No plugin to '. (a:pull ? 'update' : 'install'))
+    call s:warn('echo', 'No plugin to '. (a:pull ? 'update' : 'install'))
+    call s:update_end_event()
+    return
   endif
 
   if !s:is_win && s:git_version_requirement(2, 3)
@@ -1346,12 +1356,8 @@ function! s:update_finish()
     call s:finish(s:update.pull)
     call setline(1, 'Updated. Elapsed time: ' . split(reltimestr(reltime(s:update.start)))[0] . ' sec.')
     call s:switch_out('normal! gg')
-    try
-      call s:doautocmd('User', 'PlugUpdateEnd')
-    catch
-      call s:warn('echom', v:exception)
-    endtry
   endif
+  call s:update_end_event()
 endfunction
 
 function! s:mark_aborted(name, message)

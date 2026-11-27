@@ -385,8 +385,9 @@ autocmd User PlugUpdateEnd call YourCallback()
 ```
 
 The event is fired after checkouts, post-update hooks, and help tag
-generation are done. It is not fired if the process is interrupted or when
-there was nothing to install or update.
+generation are done. It fires whenever the command finishes, including
+when all plugins are already up to date or there was nothing to install
+or update. It is not fired if the command itself fails with an error.
 
 ## On-demand loading of plugins
 
