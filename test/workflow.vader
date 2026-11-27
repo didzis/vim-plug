@@ -1173,16 +1173,19 @@ Execute (Fired after PlugInstall):
   call plug#begin()
   Plug 'file://'.expand('$PLUG_FIXTURES').'/xxx'
   call plug#end()
+  call RmRf(g:plugs.xxx.dir)
 
   PlugInstall
   q
   AssertEqual 1, g:plug_update_end_events
+  AssertEqual ['xxx'], g:plug_updated_plugins
 
 Execute (Fired after PlugUpdate):
   call system('cd "$PLUG_FIXTURES/xxx" && git commit --allow-empty -m update-xxx')
   PlugUpdate
   q
   AssertEqual 2, g:plug_update_end_events
+  AssertEqual ['xxx'], g:plug_updated_plugins
 
 Execute (Fired even when there is nothing to install or update):
   call plug#begin()
@@ -1194,6 +1197,7 @@ Execute (Fired even when there is nothing to install or update):
   redir END
   Assert out =~ 'No plugin to update'
   AssertEqual 3, g:plug_update_end_events
+  AssertEqual [], g:plug_updated_plugins
 
   autocmd! User PlugUpdateEnd
   unlet g:plug_update_end_events

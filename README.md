@@ -384,10 +384,29 @@ plugins, register a `User` autocmd for the `PlugUpdateEnd` event:
 autocmd User PlugUpdateEnd call YourCallback()
 ```
 
-The event is fired after checkouts, post-update hooks, and help tag
-generation are done. It fires whenever the command finishes, including
-when all plugins are already up to date or there was nothing to install
-or update. It is not fired if the command itself fails with an error.
+The names of the plugins that were installed or updated by the run are
+exposed in `g:plug_updated_plugins`, so the callback can take them as an
+argument or read the variable itself:
+
+```vim
+function! YourCallback(updated) abort
+  echom 'Installed or updated: ' . string(a:updated)
+endfunction
+autocmd User PlugUpdateEnd call YourCallback(g:plug_updated_plugins)
+
+" Or without arguments:
+function! YourCallback() abort
+  for name in get(g:, 'plug_updated_plugins', [])
+    echom 'Installed or updated: ' . name
+  endfor
+endfunction
+autocmd User PlugUpdateEnd call YourCallback()
+```
+
+The event fires whenever the command finishes, including when all plugins
+are already up to date or there was nothing to install or update. In that
+case `g:plug_updated_plugins` is an empty list. The event is not fired if
+the command itself fails with an error.
 
 ## On-demand loading of plugins
 

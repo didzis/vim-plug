@@ -1179,6 +1179,7 @@ function! s:update_impl(pull, force, args) abort
 
   if empty(todo)
     call s:warn('echo', 'No plugin to '. (a:pull ? 'update' : 'install'))
+    let g:plug_updated_plugins = []
     call s:update_end_event()
     return
   endif
@@ -1346,16 +1347,21 @@ function! s:update_finish()
       redraw
     endfor
     silent 4 d _
+    let g:plug_updated_plugins = sort(filter(keys(copy(s:update.all)),
+          \ 'index(s:update.errors, v:key) < 0 && (has_key(s:update.new, v:val) || (s:update.pull && s:is_updated(s:update.all[v:val].dir)))'))
     try
       call s:do(s:update.pull, s:update.force, filter(copy(s:update.all), 'index(s:update.errors, v:key) < 0 && has_key(v:val, "do")'))
     catch
       call s:warn('echom', v:exception)
       call s:warn('echo', '')
+      call s:update_end_event()
       return
     endtry
     call s:finish(s:update.pull)
     call setline(1, 'Updated. Elapsed time: ' . split(reltimestr(reltime(s:update.start)))[0] . ' sec.')
     call s:switch_out('normal! gg')
+  else
+    let g:plug_updated_plugins = []
   endif
   call s:update_end_event()
 endfunction
